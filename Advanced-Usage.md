@@ -1,5 +1,3 @@
-#### Advanced Mittens Usage ![](https://raw.githubusercontent.com/adishavit/mittens/master/mittens_icon.png) 
-
 Sometimes the basic usage described in the [tutorial](The-Mittens-Tutorial) is not flexible enough.  
 Let's review some advanced features that Mittens supports
 
