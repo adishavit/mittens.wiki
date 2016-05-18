@@ -26,7 +26,7 @@ catch (...)
 #### Rethrowing Exceptions
 What happens if an action throws an exception?!
 
-In most situations this is be a *very* serious problem.  
+In most situations this is a *very* serious problem.  
 By default, Mittens always suppresses any exception thrown by an action call by wrapping it with an internal try-catch(...). 
 
 However, there are situations where this might be valid behavior. This is when the custom action re-throws the same exception of converting it for extra handling by an outer scope handler.  
