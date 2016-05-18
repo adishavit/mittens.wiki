@@ -5,10 +5,11 @@ Let's review some advanced features that Mittens supports
 In all the examples we have seen until now, a single return is associated with each exception type. However, there may be situations where we might want to return different values based on some custom logic.  
 
 If the custom action (e.g. lambda) has:   
-1. a non-void return type and 
+
+1. a non-void return type; and 
 2. the return value type is the *same* as the type passed to `generic_handler<>` as the first (default) argument
 
-Then, the default value is ignored and the returned value will be whatever the custom action returned.
+then, the default value is ignored and the returned value will be whatever the custom action returned.
 
 ```cpp
 int DEFAULT_RETURN_VALUE  = 0;
@@ -27,9 +28,9 @@ catch (...)
 What happens if an action throws an exception?!
 
 In most situations may be a *very* serious problem.  
-By default, Mittens always suppresses any exception thrown by an action call by wrapping it with an internal try-catch(...). 
+By default, Mittens always suppresses any exception thrown by an action call by wrapping it with an internal `try-catch(...)` block. 
 
-However, there are situations where this might be valid behavior. This is when the custom action re-throws the same exception of converting it for extra handling by an outer scope handler.  
+However, there are situations where this might be valid behavior. This is when the custom action re-throws the same exception or converting it for extra handling by an outer scope handler.  
 
 `generic_handler` has an extra argument `supressExceptionsInAction` defaulting to `true`. When set to `false` the handler will allow the exception to propagate outwards to external handlers.
 
