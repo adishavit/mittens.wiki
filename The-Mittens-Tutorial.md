@@ -155,15 +155,4 @@ The pre-defined types mentioned previously are simply specialized versions of `g
 &#10148; Note that since `void` is the only type that *cannot* be thrown, it is a perfect choice to indicate the *type-less* catch-all `(...)`.     
 
 
-#### Dependent Return Values
-`/* ... to-be-described ... */`
-#### Logging and Rethrowing
-`/* ... to-be-described ... */`
-#### Advanced Usage
-```
-/* ... to-be-described ...
-- Platform specific examples ...
-- Type Conversions (JVM JNI) ...  
-*/
-```
-
+#### *Continue to the [advanced usage page](Advanced-Usage).* 
