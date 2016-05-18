@@ -1,6 +1,4 @@
-![](https://raw.githubusercontent.com/adishavit/mittens/master/mittens_icon.png) Tutorial
---------
-#### Goodbye World, Hello Mittens
+#### Goodbye World, Hello Mittens ![](https://raw.githubusercontent.com/adishavit/mittens/master/mittens_icon.png) 
 
 Here's a very simple program throwing an exception:
 ```cpp
