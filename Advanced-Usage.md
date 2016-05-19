@@ -69,11 +69,68 @@ Caught unhandled std::exception: Unknown exception converted to std::runtime_err
 
 The `throw` in `f()` is intercepted by `f()`'s logging handler which logs the event and throws a different exception instead (`std::runtime_error`). The second handler, in `main()`, intercepts the new exception, prints out the `what()` string and returns `-2`. 
 
-#### Advanced Usage Examples
-```
-/* ... to-be-described ...
-- Platform specific examples ...
-- Exception mechanism conversions (JVM JNI) ...  
-*/
-```
+#### Platform Specific Examples
 
+##### Windows MFC Exceptions
+On Windows, the MFC framework uses [exceptions derived from `CException`](https://msdn.microsoft.com/en-us/library/t078xe4f.aspx). [However](https://msdn.microsoft.com/en-us/library/0e5twxsh.aspx):
+> *Your exception handlers must delete exception objects they handle, because failure to delete the exception causes a memory leak whenever that code catches an exception.*  
+
+No problem!
+```cpp
+// potentially throwing code
+catch (...)
+{
+   using namespace mittens;
+   return   all_catcher(                       -1, 
+            std_exception_handler(             -2, 
+            generic_handler<CException*>(      -3, [](CException* e) { e->Delete(); },      // Release CException object to prevent a leak            
+            bad_alloc_handler(                 -4, 
+            generic_handler<CMemoryException*>(-5, [](CMemoryException* e) { e->Delete(); } // Release CException object to prevent a leak
+            ))))).handleException(); 
+}
+```
+We could also use the rethrowing technique described above to convert a `CException*` into a more standard conforming exception from the `std::exception` family.
+
+##### JNI - Java Native Interface
+On Android (or any Java really), the JNI is basically a DLL. However, JNI also provides access to the JVM itself.  
+If our native C++ code throws an exception inside a JNI function, instead of just intercepting it to prevent it from crossing the module boundary, we can convert it into a *Java* exception injected into the JVM!
+
+First, we define the exception injection function:  
+```cpp
+#include <jni.h>
+
+inline void throw_JavaException( JNIEnv* translateExceptionEnv, const char* what)
+{
+   if (!translateExceptionEnv)
+      return; // if env not provided don't do anything
+
+   jclass je;
+   if (je = translateExceptionEnv->FindClass("java/lang/Exception"))
+      translateExceptionEnv->ThrowNew(je, (what ? what : "WARNING: No exception string passed."));       
+}
+```
+Given a non-null JVM pointer, `throw_JavaException()` will use the `ThrowNew()` method to create a new Java `Exception` object and throw it with the JVM (on the Java side). Naturally, you may want to choose from more exception types that Java so richly [provides](https://developer.android.com/reference/java/lang/Throwable.html).  
+
+Now we just need to define our Mittens handler:
+```cpp
+// potentially throwing JNI code
+// JNIEnv* jvm is an arg in scope  
+catch (...)
+{
+   // (1) Log exceptions to Android console; and 
+   // (2) Convert the exception to a Java exception on the Java side:
+   using namespace mittens;
+   return all_catcher(false, []()
+          { 
+             __android_log_print(ANDROID_LOG_ERROR,"MY_JNI","Unknown exception"); 
+             throw_JavaException(jvm, "Unknown exception");
+          },
+          std_exception_handler(false, [](auto &e) 
+          { 
+             __android_log_print(ANDROID_LOG_ERROR,"MY_JNI","std::exception exception caught: '%s'",e.what());
+             throw_JavaException(jvm, e.what());
+          }
+          )).handleException(); 
+}
+```
+We are translating the C++ exception to a Java exception.
