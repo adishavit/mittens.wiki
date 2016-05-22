@@ -137,7 +137,7 @@ We are translating the C++ exception to a Java exception.
 
 The keen reader will have noticed that since the handler lambdas need to capture the `JNI*` pointer we had to define our handler within the `catch` block and cannot define it once externally for use  with all JNI functions uniformly. 
 
-Fortunately, it *is* possible to define the handler once for uniform handling while having access to a valid scope variable. We do this by creating the hander in a lambda:
+Fortunately, it *is* possible to define the handler once for uniform handling while having access to a valid scope variable. We do this by creating the handler in a function:
 ```cpp
 // define a function to create the handler at the point of usage, 
 // passing a valid JNIEnv* as a captured argument
