@@ -120,12 +120,12 @@ catch (...)
    // (1) Log exceptions to Android console; and 
    // (2) Convert the exception to a Java exception on the Java side:
    using namespace mittens;
-   return all_catcher(false, []()
+   return all_catcher(false, [jvm]()
           { 
              __android_log_print(ANDROID_LOG_ERROR,"MY_JNI","Unknown exception"); 
              throw_JavaException(jvm, "Unknown exception");
           },
-          std_exception_handler(false, [](auto &e) 
+          std_exception_handler(false, [jvm](auto &e) 
           { 
              __android_log_print(ANDROID_LOG_ERROR,"MY_JNI","std::exception exception caught: '%s'",e.what());
              throw_JavaException(jvm, e.what());
@@ -134,3 +134,46 @@ catch (...)
 }
 ```
 We are translating the C++ exception to a Java exception.
+
+The keen reader will have noticed that since the handler lambdas need to capture the `JNI*` pointer we had to define our handler within the `catch` block and cannot define it once externally for use  with all JNI functions uniformly. 
+
+Fortunately, it *is* possible to define the handler once for uniform handling while having access to a valid scope variable. We do this by creating the hander in a lambda:
+```cpp
+// define a lambda to create the handler at the point of usage, passing a valid JNIEnv* as a captured argument
+auto getHandler = [](JNIEnv* jvm)
+{
+   using namespace mittens;
+   return all_catcher(false, [jvm]() // capture valid `jvm`
+          { 
+             __android_log_print(ANDROID_LOG_ERROR,"MY_JNI","Unknown exception"); 
+             throw_JavaException(jvm, "Unknown exception");
+          },
+          std_exception_handler(false, [jvm](auto &e) // capture valid `jvm`
+          { 
+             __android_log_print(ANDROID_LOG_ERROR,"MY_JNI","std::exception exception caught: '%s'",e.what());
+             throw_JavaException(jvm, e.what());
+          }));
+};
+
+bool f(JNIEnv* jvm) try
+{
+   throw_int();
+   return true;
+}
+catch (...)
+{
+   return getHandler(jvm).handleException(); 
+}
+
+bool g(JNIEnv* jvm) try
+{
+   throw_std_exception();
+   return true;
+}
+catch (...)
+{
+   return getHandler(jvm).handleException();
+}
+```
+
+
