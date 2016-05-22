@@ -139,8 +139,9 @@ The keen reader will have noticed that since the handler lambdas need to capture
 
 Fortunately, it *is* possible to define the handler once for uniform handling while having access to a valid scope variable. We do this by creating the hander in a lambda:
 ```cpp
-// define a lambda to create the handler at the point of usage, passing a valid JNIEnv* as a captured argument
-auto getHandler = [](JNIEnv* jvm)
+// define a function to create the handler at the point of usage, 
+// passing a valid JNIEnv* as a captured argument
+auto getHandler(JNIEnv* jvm)
 {
    using namespace mittens;
    return all_catcher(false, [jvm]() // capture valid `jvm`
